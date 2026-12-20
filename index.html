@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 14: Tu laboratorio de IA local · Grupo 5</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Roboto y Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuración de tokens Material Design 3 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            m3: {
+              bg: '#F8F9FA',
+              surface: '#FFFFFF',
+              surfaceVariant: '#F1F3F4',
+              outline: '#DADCE0',
+              outlineSoft: '#E8EAED',
+              blue: '#1A73E8',
+              blueHover: '#1557B0',
+              blueSoft: '#E8F0FE',
+              blueText: '#174EA6',
+              green: '#0F9D58',
+              greenSoft: '#E6F4EA',
+              greenText: '#137333',
+              amber: '#F9AB00',
+              amberSoft: '#FEF7E0',
+              amberText: '#B06000',
+              ink: '#202124',
+              inkSecondary: '#5F6368',
+              inkMuted: '#80868B',
+            },
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Roboto"', 'sans-serif'],
+            sans: ['"Roboto"', 'sans-serif'],
+            mono: ['"Roboto Mono"', 'monospace'],
+          },
+          boxShadow: {
+            m3: '0 1px 2px rgba(60, 64, 67, 0.08), 0 2px 6px rgba(60, 64, 67, 0.06)',
+            m3Hover: '0 4px 14px rgba(60, 64, 67, 0.12), 0 1px 3px rgba(60, 64, 67, 0.08)',
+            m3Bar: '0 2px 8px rgba(60, 64, 67, 0.08)',
+          },
+          borderRadius: {
+            m3Card: '20px',
+            m3Hero: '24px',
+            m3Inner: '16px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Ajustes sutiles de tipografía y barra de desplazamiento */
+    body {
+      background-color: #f8f9fa;
+      color: #202124;
+      font-family: 'Roboto', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
+    }
+
+    /* Desplazamiento con margen para la Top App Bar fija */
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    /* Ocultar scrollbar horizontal en la nav móvil manteniendo funcionalidad */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animación suave para el modal lightbox */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .lightbox-animate {
+      animation: modalFadeIn 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    /* Transición de pestañas */
+    @keyframes tabFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tab-panel-active {
+      animation: tabFade 0.24s ease-out forwards;
+    }
+
+    /* Estilo visual para fallback de imágenes cuando no se encuentran en vista previa */
+    .img-fallback-wrapper {
+      background: linear-gradient(135deg, #f1f3f4 0%, #e8f0fe 100%);
+    }
+  </style>
+</head>
+<body class="bg-m3-bg text-m3-ink antialiased overflow-x-hidden">
+
+  <!-- ==================== 1. TOP APP BAR FIJA ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-m3-outlineSoft shadow-m3Bar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Marca -->
+        <a href="#inicio" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-full bg-m3-blueSoft flex items-center justify-center text-m3-blue group-hover:bg-m3-blue group-hover:text-white transition-colors">
+            <!-- Icono SVG minimalista de chip/IA -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+              <path stroke-linecap="round" d="M9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4" />
+            </svg>
+          </div>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-m3-ink">
+            Práctica 14 <span class="text-m3-inkSecondary font-medium">· IA Local</span>
+          </span>
+        </a>
+
+        <!-- Enlaces de navegación (escritorio) -->
+        <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1">
+          <a href="#hardware" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Hardware</a>
+          <a href="#memoria" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Memoria</a>
+          <a href="#benchmark" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Benchmark</a>
+          <a href="#muestreo" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Muestreo</a>
+          <a href="#documento" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Documento</a>
+          <a href="#preset" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Preset</a>
+          <a href="#experimento" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Experimento</a>
+          <a href="#conclusion" class="px-3 py-2 rounded-full text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Conclusión</a>
+        </nav>
+
+        <!-- Acción rápida escritorio / botón menú móvil -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-full text-m3-inkSecondary hover:bg-m3-surfaceVariant transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menú desplegable móvil -->
+      <nav id="mobileMenu" aria-label="Navegación móvil" class="hidden lg:hidden pb-4 pt-2 border-t border-m3-outlineSoft">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <a href="#hardware" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Hardware</a>
+          <a href="#memoria" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Memoria</a>
+          <a href="#benchmark" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Benchmark</a>
+          <a href="#muestreo" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Muestreo</a>
+          <a href="#documento" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Documento</a>
+          <a href="#preset" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Preset</a>
+          <a href="#experimento" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Experimento</a>
+          <a href="#conclusion" class="mobile-nav-link px-3 py-2.5 rounded-xl text-sm font-medium text-m3-inkSecondary hover:text-m3-blue hover:bg-m3-blueSoft transition-colors">Conclusión</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
+
+    <!-- ==================== 2. HERO / CABECERA ==================== -->
+    <section id="inicio" class="bg-white rounded-m3Hero border border-m3-outlineSoft shadow-m3 p-6 sm:p-10 lg:p-12">
+      <div class="max-w-4xl">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-m3-blueSoft text-m3-blueText text-xs sm:text-sm font-semibold mb-5">
+          <span class="w-2 h-2 rounded-full bg-m3-blue"></span>
+          Módulo 14 · Grupo 5
+        </div>
+
+        <!-- Título y subtítulo -->
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-m3-ink leading-tight">
+          Práctica 14: Tu laboratorio de IA local
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-m3-inkSecondary leading-relaxed max-w-3xl">
+          Medir el rendimiento real de nuestro equipo con LM Studio y comprobar cómo influyen los ajustes de carga, los parámetros de muestreo y el uso de documentos.
+        </p>
+
+        <!-- Chips de metadatos -->
+        <div class="mt-6 flex flex-wrap gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-m3-surfaceVariant text-m3-ink text-xs sm:text-sm font-medium border border-m3-outlineSoft">
+            <svg class="w-4 h-4 text-m3-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path stroke-linecap="round" d="M8 20h8m-4-4v4" />
+            </svg>
+            Mac mini 2024 · Apple M4 · 16 GB
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-m3-surfaceVariant text-m3-ink text-xs sm:text-sm font-medium border border-m3-outlineSoft">
+            <svg class="w-4 h-4 text-m3-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Gemma 4 E4B vs Qwen3 4B · <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Q4_K_M GGUF</code>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-m3-surfaceVariant text-m3-ink text-xs sm:text-sm font-medium border border-m3-outlineSoft">
+            <svg class="w-4 h-4 text-m3-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            Objeto del cuento: un mapa en blanco
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 tarjetas KPI resumen -->
+      <div class="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1 -->
+        <div class="rounded-m3Inner bg-m3-bg border border-m3-outlineSoft p-5 hover:shadow-m3 transition-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary">Velocidad media</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-blueSoft text-m3-blueText">Gemma 4 E4B</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-semibold text-m3-ink">27,47 <span class="text-sm font-normal text-m3-inkSecondary">tok/s</span></div>
+          <p class="mt-1 text-xs text-m3-inkSecondary">Media global en 5 preguntas</p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="rounded-m3Inner bg-m3-greenSoft/60 border border-m3-green/25 p-5 hover:shadow-m3 transition-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-m3-greenText">Velocidad media</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-green text-white">Qwen3 4B</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-semibold text-m3-greenText">32,41 <span class="text-sm font-normal">tok/s</span></div>
+          <p class="mt-1 text-xs font-medium text-m3-greenText">+18,0 % más rápido en generación</p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="rounded-m3Inner bg-m3-blueSoft/50 border border-m3-blue/20 p-5 hover:shadow-m3 transition-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-m3-blueText">TTFT (1.er token)</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-blue text-white">Gemma 4 E4B</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-semibold text-m3-blueText">0,16 <span class="text-sm font-normal">s</span></div>
+          <p class="mt-1 text-xs text-m3-inkSecondary"><code class="font-mono">0,1627 s</code> media global</p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="rounded-m3Inner bg-m3-bg border border-m3-outlineSoft p-5 hover:shadow-m3 transition-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary">TTFT (1.er token)</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-greenSoft text-m3-greenText">Qwen3 4B</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-semibold text-m3-ink">0,35 <span class="text-sm font-normal text-m3-inkSecondary">s</span></div>
+          <p class="mt-1 text-xs text-m3-inkSecondary">2,18× más lento al arrancar</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SECCIÓN 1 — HARDWARE DEL EQUIPO ==================== -->
+    <section id="hardware" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 01</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Hardware del equipo</h2>
+        </div>
+        <p class="text-sm text-m3-inkSecondary">Entorno local donde se ejecutaron todas las pruebas con LM Studio</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Ficha técnica en grid -->
+        <div class="lg:col-span-5 bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <div class="p-4 rounded-m3Inner bg-m3-bg border border-m3-outlineSoft">
+              <div class="text-xs font-medium text-m3-inkSecondary uppercase tracking-wide">Equipo</div>
+              <div class="font-display font-bold text-lg text-m3-ink mt-0.5">Mac mini (2024)</div>
+            </div>
+            <div class="p-4 rounded-m3Inner bg-m3-bg border border-m3-outlineSoft">
+              <div class="text-xs font-medium text-m3-inkSecondary uppercase tracking-wide">Procesador</div>
+              <div class="font-display font-bold text-lg text-m3-ink mt-0.5">Apple M4</div>
+            </div>
+            <div class="p-4 rounded-m3Inner bg-m3-bg border border-m3-outlineSoft">
+              <div class="text-xs font-medium text-m3-inkSecondary uppercase tracking-wide">Memoria unificada</div>
+              <div class="font-display font-bold text-lg text-m3-ink mt-0.5">16 GB</div>
+            </div>
+            <div class="p-4 rounded-m3Inner bg-m3-bg border border-m3-outlineSoft">
+              <div class="text-xs font-medium text-m3-inkSecondary uppercase tracking-wide">Sistema operativo</div>
+              <div class="font-display font-bold text-lg text-m3-ink mt-0.5">macOS Tahoe 26.1</div>
+            </div>
+            <div class="p-4 rounded-m3Inner bg-m3-bg border border-m3-outlineSoft">
+              <div class="text-xs font-medium text-m3-inkSecondary uppercase tracking-wide">Almacenamiento libre</div>
+              <div class="font-mono font-semibold text-lg text-m3-ink mt-0.5">72,99 GB</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Captura 01 -->
+        <div class="lg:col-span-7 bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 sm:p-5">
+          <figure class="space-y-3">
+            <button
+              type="button"
+              class="lightbox-trigger group relative block w-full overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper focus:outline-none focus:ring-2 focus:ring-m3-blue"
+              data-src="imagenes/01-captura.png"
+              data-caption="Información de hardware del Mac mini M4 con 16 GB de memoria"
+            >
+              <img
+                src="imagenes/01-captura.png"
+                alt="Información de hardware del Mac mini M4 con 16 GB de memoria"
+                class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                loading="lazy"
+              />
+              <span class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 text-white text-xs font-medium backdrop-blur-sm opacity-90 group-hover:opacity-100 transition-opacity">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zM11 8v6m-3-3h6"/></svg>
+                Ampliar
+              </span>
+            </button>
+            <figcaption class="text-xs sm:text-sm text-m3-inkSecondary px-1">
+              Información de hardware del Mac mini M4 con 16 GB de memoria (<code class="font-mono text-xs">imagenes/01-captura.png</code>).
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SECCIÓN 2 — MEMORIA ESTIMADA ==================== -->
+    <section id="memoria" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 02</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Memoria estimada al cargar</h2>
+        </div>
+        <p class="text-sm text-m3-inkSecondary">Comparativa entre <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">4 096</code> y <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">32 768</code> tokens</p>
+      </div>
+
+      <!-- Tabla comparativa -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-m3-bg border-b border-m3-outlineSoft">
+                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary">Modelo</th>
+                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary">Formato y cuantización</th>
+                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary text-right">Contexto 4 096</th>
+                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary text-right">Contexto 32 768</th>
+                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary text-right">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-m3-outlineSoft text-sm">
+              <tr class="hover:bg-m3-bg/60 transition-colors">
+                <td class="px-5 py-4 font-semibold text-m3-ink">Gemma 4 E4B</td>
+                <td class="px-5 py-4"><code class="font-mono text-xs bg-m3-blueSoft text-m3-blueText px-2 py-1 rounded-md">GGUF Q4_K_M (7,5B)</code></td>
+                <td class="px-5 py-4 text-right font-mono font-medium">6,41 GB</td>
+                <td class="px-5 py-4 text-right font-mono font-medium">7,83 GB</td>
+                <td class="px-5 py-4 text-right font-mono font-semibold text-m3-blue">+1,42 GB</td>
+              </tr>
+              <tr class="hover:bg-m3-bg/60 transition-colors">
+                <td class="px-5 py-4 font-semibold text-m3-ink">Qwen3 4B</td>
+                <td class="px-5 py-4"><code class="font-mono text-xs bg-m3-greenSoft text-m3-greenText px-2 py-1 rounded-md">GGUF Q4_K_M</code></td>
+                <td class="px-5 py-4 text-right text-m3-inkMuted italic">No capturado en el ODT</td>
+                <td class="px-5 py-4 text-right font-mono font-semibold text-m3-greenText">3,84 GB</td>
+                <td class="px-5 py-4 text-right font-mono text-m3-inkMuted">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Callout caché KV y lms ps -->
+      <div class="bg-m3-blueSoft/60 border border-m3-blue/25 rounded-m3Card p-5 sm:p-6 flex flex-col sm:flex-row gap-4">
+        <div class="w-10 h-10 rounded-full bg-m3-blue text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div class="space-y-2 text-sm text-m3-ink leading-relaxed">
+          <p>
+            <strong>Aclaración técnica y caché KV:</strong> a diferencia de los modelos MLX en Mac, ambos modelos evaluados están en formato <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-blue/20">GGUF Q4_K_M</code>, por lo que LM Studio <strong>sí calcula y muestra</strong> la memoria estimada al cargarlos. Al subir el contexto de <code class="font-mono text-xs">4 096</code> a <code class="font-mono text-xs">32 768</code> tokens, LM Studio preasigna más espacio para la <strong>caché KV</strong> (clave-valor), lo que supone <strong class="text-m3-blueText">+1,42 GB</strong> en Gemma 4 E4B.
+          </p>
+          <p>
+            Al consultar el proceso cargado desde la terminal con <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-blue/20">lms ps</code> con un contexto de 4 096 tokens, el tamaño reportado en estado <em>IDLE</em> es de <strong class="font-mono">6,33 GB</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Galería compacta de 6 capturas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/02-captura.png" data-caption="Carga de Gemma 4 E4B con contexto de 4 096 tokens: 6,41 GB">
+            <img src="imagenes/02-captura.png" alt="Carga de Gemma 4 E4B con contexto de 4 096 tokens: 6,41 GB" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Carga de Gemma 4 E4B con contexto de 4 096 tokens: <strong>6,41 GB</strong></figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/04-captura.png" data-caption="Salida de lms ps en terminal mostrando Gemma 4 E4B con 6,33 GB en estado IDLE">
+            <img src="imagenes/04-captura.png" alt="Salida de lms ps en terminal mostrando Gemma 4 E4B con 6,33 GB en estado IDLE" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Salida de <code class="font-mono">lms ps</code> en terminal: Gemma 4 E4B con <strong>6,33 GB</strong> en IDLE</figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/05-captura.png" data-caption="Prueba de llenado de contexto de 4 096 tokens en Gemma 4 E4B">
+            <img src="imagenes/05-captura.png" alt="Prueba de llenado de contexto de 4 096 tokens en Gemma 4 E4B" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Prueba de llenado de contexto de 4 096 tokens en Gemma 4 E4B</figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/06-captura.png" data-caption="Indicador de uso de contexto en el chat: 3 362 / 4 096 tokens">
+            <img src="imagenes/06-captura.png" alt="Indicador de uso de contexto en el chat: 3 362 / 4 096 tokens" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Indicador de uso de contexto en el chat: <strong>3 362 / 4 096 tokens</strong></figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/07-captura.png" data-caption="Carga de Gemma 4 E4B con contexto de 32 768 tokens: 7,83 GB">
+            <img src="imagenes/07-captura.png" alt="Carga de Gemma 4 E4B con contexto de 32 768 tokens: 7,83 GB" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Carga de Gemma 4 E4B con contexto de 32 768 tokens: <strong>7,83 GB</strong></figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 flex flex-col">
+          <button type="button" class="lightbox-trigger group relative block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/08-captura.png" data-caption="Carga de Qwen3 4B con contexto de 32 768 tokens: 3,84 GB">
+            <img src="imagenes/08-captura.png" alt="Carga de Qwen3 4B con contexto de 32 768 tokens: 3,84 GB" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <figcaption class="mt-2.5 text-xs text-m3-inkSecondary leading-snug">Carga de Qwen3 4B con contexto de 32 768 tokens: <strong>3,84 GB</strong></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SECCIÓN 3 — BENCHMARK DE RENDIMIENTO ==================== -->
+    <section id="benchmark" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 03</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Benchmark de rendimiento</h2>
+          <p class="text-sm text-m3-inkSecondary mt-1">
+            Ejecutado con <strong>temperatura <code class="font-mono">0</code></strong> y modo <strong>Think desactivado</strong> · 3 repeticiones por pregunta.
+          </p>
+        </div>
+      </div>
+
+      <!-- Configuración + Tabla de medias -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Tabla -->
+        <div class="lg:col-span-8 bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-m3-outlineSoft bg-m3-bg flex items-center justify-between">
+            <h3 class="font-display font-semibold text-sm sm:text-base text-m3-ink">Tabla de medias (3 repeticiones)</h3>
+            <span class="font-mono text-xs text-m3-inkSecondary">temp = 0 · Think OFF</span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-white border-b border-m3-outlineSoft text-xs uppercase tracking-wider text-m3-inkSecondary">
+                  <th class="px-4 py-3 font-semibold">Pregunta</th>
+                  <th class="px-4 py-3 font-semibold text-right text-m3-blueText">Gemma 4 E4B<br /><span class="font-normal normal-case">TTFT (s)</span></th>
+                  <th class="px-4 py-3 font-semibold text-right text-m3-blueText">Gemma 4 E4B<br /><span class="font-normal normal-case">tok/s</span></th>
+                  <th class="px-4 py-3 font-semibold text-right text-m3-greenText">Qwen3 4B<br /><span class="font-normal normal-case">TTFT (s)</span></th>
+                  <th class="px-4 py-3 font-semibold text-right text-m3-greenText">Qwen3 4B<br /><span class="font-normal normal-case">tok/s</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-m3-outlineSoft text-sm font-mono">
+                <tr class="hover:bg-m3-bg/60">
+                  <td class="px-4 py-3 font-sans font-medium text-m3-ink">1. Fotosíntesis</td>
+                  <td class="px-4 py-3 text-right">0,1633</td>
+                  <td class="px-4 py-3 text-right">28,44</td>
+                  <td class="px-4 py-3 text-right">0,1900</td>
+                  <td class="px-4 py-3 text-right text-m3-greenText font-semibold">34,47</td>
+                </tr>
+                <tr class="hover:bg-m3-bg/60">
+                  <td class="px-4 py-3 font-sans font-medium text-m3-ink">2. Cinco consejos</td>
+                  <td class="px-4 py-3 text-right">0,1800</td>
+                  <td class="px-4 py-3 text-right">26,62</td>
+                  <td class="px-4 py-3 text-right">0,5100</td>
+                  <td class="px-4 py-3 text-right text-m3-greenText font-semibold">32,87</td>
+                </tr>
+                <tr class="hover:bg-m3-bg/60">
+                  <td class="px-4 py-3 font-sans font-medium text-m3-ink">3. Traducción</td>
+                  <td class="px-4 py-3 text-right">0,1400</td>
+                  <td class="px-4 py-3 text-right">27,56</td>
+                  <td class="px-4 py-3 text-right">0,3333</td>
+                  <td class="px-4 py-3 text-right text-m3-greenText font-semibold">32,54</td>
+                </tr>
+                <tr class="hover:bg-m3-bg/60">
+                  <td class="px-4 py-3 font-sans font-medium text-m3-ink">4. Tren</td>
+                  <td class="px-4 py-3 text-right">0,1967</td>
+                  <td class="px-4 py-3 text-right">27,43</td>
+                  <td class="px-4 py-3 text-right">0,4067</td>
+                  <td class="px-4 py-3 text-right text-m3-greenText font-semibold">31,61</td>
+                </tr>
+                <tr class="hover:bg-m3-bg/60">
+                  <td class="px-4 py-3 font-sans font-medium text-m3-ink">5. Poema</td>
+                  <td class="px-4 py-3 text-right">0,1333</td>
+                  <td class="px-4 py-3 text-right">27,32</td>
+                  <td class="px-4 py-3 text-right">0,3333</td>
+                  <td class="px-4 py-3 text-right text-m3-greenText font-semibold">30,54</td>
+                </tr>
+                <tr class="bg-m3-blueSoft/40 font-semibold border-t-2 border-m3-outline">
+                  <td class="px-4 py-3.5 font-sans text-m3-ink">Media global</td>
+                  <td class="px-4 py-3.5 text-right text-m3-blueText">0,1627</td>
+                  <td class="px-4 py-3.5 text-right text-m3-blueText">27,47</td>
+                  <td class="px-4 py-3.5 text-right text-m3-ink">0,3547</td>
+                  <td class="px-4 py-3.5 text-right text-m3-greenText">32,41</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Captura 09: configuración -->
+        <div class="lg:col-span-4 bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 flex flex-col">
+          <h3 class="font-display font-semibold text-sm text-m3-ink mb-3">Configuración del benchmark</h3>
+          <button type="button" class="lightbox-trigger group relative block w-full flex-1 overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/09-captura.png" data-caption="Configuración del benchmark en LM Studio: Think desactivado y temperatura 0">
+            <img src="imagenes/09-captura.png" alt="Configuración del benchmark en LM Studio: Think desactivado y temperatura 0" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          </button>
+          <p class="mt-2.5 text-xs text-m3-inkSecondary">Think desactivado y temperatura <code class="font-mono">0</code> en LM Studio.</p>
+        </div>
+      </div>
+
+      <!-- Gráfica destacada -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-semibold text-base sm:text-lg text-m3-ink">Gráfica comparativa</h3>
+          <span class="text-xs font-mono text-m3-inkSecondary">tok/s vs TTFT (s)</span>
+        </div>
+        <button type="button" class="lightbox-trigger group relative block w-full overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/grafica-benchmark.png" data-caption="Gráfica comparativa de velocidad (tok/s) y tiempo hasta el primer token (s) entre Gemma 4 E4B y Qwen3 4B">
+          <img src="imagenes/grafica-benchmark.png" alt="Gráfica comparativa de velocidad (tok/s) y tiempo hasta el primer token (s) entre Gemma 4 E4B y Qwen3 4B" class="w-full h-auto object-contain mx-auto" loading="lazy" />
+        </button>
+      </div>
+
+      <!-- Lectura de resultados -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-m3-greenText mb-1.5">Velocidad de generación</div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Qwen3 4B</strong> es un <strong class="text-m3-greenText">18,0 % más rápido</strong> en <code class="font-mono text-xs">tok/s</code> (<code class="font-mono text-xs">32,41</code> frente a <code class="font-mono text-xs">27,47</code>).
+          </p>
+        </div>
+        <div class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-m3-blueText mb-1.5">Tiempo al 1.er token</div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Gemma 4 E4B</strong> responde en la mitad de tiempo (<code class="font-mono text-xs">0,16 s</code> frente a <code class="font-mono text-xs">0,35 s</code> en Qwen, <strong>2,18×</strong> más rápido al empezar).
+          </p>
+        </div>
+        <div class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-m3-inkSecondary mb-1.5">Calidad de respuestas</div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            En la <strong>pregunta 3 (traducción)</strong>, Gemma acierta con expresiones naturales (<em>«We have a History exam first thing tomorrow»</em>) mientras Qwen traduce literal (<em>«at the first hour»</em>). En la <strong>pregunta 4 (tren)</strong>, ambos aciertan <strong>12:15</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabs interactivas M3 para capturas de ambos modelos -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 overflow-hidden">
+        <div class="flex border-b border-m3-outlineSoft px-4 pt-3 gap-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Capturas del benchmark por modelo">
+          <button
+            type="button"
+            role="tab"
+            id="tab-gemma"
+            aria-selected="true"
+            aria-controls="panel-gemma"
+            class="benchmark-tab relative px-5 py-3 text-sm font-semibold text-m3-blue border-b-2 border-m3-blue whitespace-nowrap transition-colors"
+            data-target="panel-gemma"
+          >
+            Gemma 4 E4B (Q4_K_M)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-qwen"
+            aria-selected="false"
+            aria-controls="panel-qwen"
+            class="benchmark-tab relative px-5 py-3 text-sm font-medium text-m3-inkSecondary border-b-2 border-transparent hover:text-m3-ink whitespace-nowrap transition-colors"
+            data-target="panel-qwen"
+          >
+            Qwen3 4B (Q4_K_M)
+          </button>
+        </div>
+
+        <!-- Panel Gemma -->
+        <div id="panel-gemma" role="tabpanel" aria-labelledby="tab-gemma" class="benchmark-panel p-5 sm:p-6 tab-panel-active">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/10-captura.png" data-caption="Gemma 4 E4B — Pregunta 1: Fotosíntesis">
+                <img src="imagenes/10-captura.png" alt="Gemma 4 E4B — Pregunta 1: Fotosíntesis" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">1. Fotosíntesis</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/11-captura.png" data-caption="Gemma 4 E4B — Pregunta 2: Cinco consejos para estudiar">
+                <img src="imagenes/11-captura.png" alt="Gemma 4 E4B — Pregunta 2: Cinco consejos" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">2. Cinco consejos</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/12-captura.png" data-caption="Gemma 4 E4B — Pregunta 3: Traducción al inglés">
+                <img src="imagenes/12-captura.png" alt="Gemma 4 E4B — Pregunta 3: Traducción" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">3. Traducción al inglés</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/13-captura.png" data-caption="Gemma 4 E4B — Pregunta 4: Cálculo del tren">
+                <img src="imagenes/13-captura.png" alt="Gemma 4 E4B — Pregunta 4: Cálculo del tren" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">4. Cálculo del tren</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/14-captura.png" data-caption="Gemma 4 E4B — Pregunta 5: Poema sobre la lluvia">
+                <img src="imagenes/14-captura.png" alt="Gemma 4 E4B — Pregunta 5: Poema sobre la lluvia" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">5. Poema sobre la lluvia</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Panel Qwen -->
+        <div id="panel-qwen" role="tabpanel" aria-labelledby="tab-qwen" class="benchmark-panel hidden p-5 sm:p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/15-captura.png" data-caption="Qwen3 4B — Pregunta 1: Fotosíntesis">
+                <img src="imagenes/15-captura.png" alt="Qwen3 4B — Pregunta 1: Fotosíntesis" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">1. Fotosíntesis</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/16-captura.png" data-caption="Qwen3 4B — Pregunta 2: Cinco consejos para estudiar">
+                <img src="imagenes/16-captura.png" alt="Qwen3 4B — Pregunta 2: Cinco consejos" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">2. Cinco consejos</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/17-captura.png" data-caption="Qwen3 4B — Pregunta 3: Traducción al inglés">
+                <img src="imagenes/17-captura.png" alt="Qwen3 4B — Pregunta 3: Traducción" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">3. Traducción al inglés</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/18-captura.png" data-caption="Qwen3 4B — Pregunta 4: Cálculo del tren">
+                <img src="imagenes/18-captura.png" alt="Qwen3 4B — Pregunta 4: Cálculo del tren" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">4. Cálculo del tren</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/19-captura.png" data-caption="Qwen3 4B — Pregunta 5: Poema sobre la lluvia">
+                <img src="imagenes/19-captura.png" alt="Qwen3 4B — Pregunta 5: Poema sobre la lluvia" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+              </button>
+              <figcaption class="text-xs font-medium text-m3-inkSecondary">5. Poema sobre la lluvia</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. SECCIÓN 4 — PRUEBAS DE MUESTREO ==================== -->
+    <section id="muestreo" class="space-y-6">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 04</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Pruebas de muestreo: un mapa en blanco</h2>
+        <p class="text-sm text-m3-inkSecondary mt-1">
+          Evaluación en <strong>Gemma 4 E4B</strong> variando la <strong>temperatura</strong> y <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Top K</code>.
+        </p>
+      </div>
+
+      <!-- Opciones iniciales (captura 20) -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-5 space-y-2">
+          <h3 class="font-display font-semibold text-base text-m3-ink">Opciones iniciales del cuento</h3>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            Se pidió a Gemma 4 E4B proponer inicios para un cuento cuyo objeto central fuera <strong>un mapa en blanco</strong>. A partir de esas opciones se probaron distintas configuraciones de muestreo.
+          </p>
+        </div>
+        <div class="lg:col-span-7">
+          <button type="button" class="lightbox-trigger block w-full overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/20-captura.png" data-caption="Opciones iniciales generadas por Gemma 4 E4B para el mapa en blanco">
+            <img src="imagenes/20-captura.png" alt="Opciones iniciales generadas por Gemma 4 E4B para el mapa en blanco" class="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de 4 tarjetas comparativas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Temp 0.2 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-m3-blueSoft text-m3-blueText">Temperatura 0,2</span>
+            <span class="text-xs text-m3-inkMuted">Precisión y contención</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Opción 4: Tono Sci-Fi/Urgente (El Error).</strong> Capítulo Uno: <em>Las Zonas Borradas</em>. Tono preciso, estructurado y contenido.
+          </p>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/23-captura.png" data-caption="Gemma 4 E4B — Cuento con temperatura 0,2">
+            <img src="imagenes/23-captura.png" alt="Gemma 4 E4B — Cuento con temperatura 0,2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+
+        <!-- Temp 1.0 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-m3-greenSoft text-m3-greenText">Temperatura 1,0</span>
+            <span class="text-xs text-m3-inkMuted">Equilibrio</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Opción 1: Misterio y Destino.</strong> Título Provisional: <em>La Cartografía del Inicio</em>. Más variedad léxica y atmósfera narrativa.
+          </p>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/21-captura.png" data-caption="Gemma 4 E4B — Cuento con temperatura 1,0">
+            <img src="imagenes/21-captura.png" alt="Gemma 4 E4B — Cuento con temperatura 1,0" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+
+        <!-- Temp 1.6 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-m3-amberSoft text-m3-amberText">Temperatura 1,6</span>
+            <span class="text-xs text-m3-inkMuted">Alta creatividad</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Opción 2: Tono Fantástico/Mágico (La Revelación).</strong> Capítulo Uno: <em>El Pergamino Vivo</em>. Lenguaje más metafórico y arriesgado.
+          </p>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/22-captura.png" data-caption="Gemma 4 E4B — Cuento con temperatura 1,6">
+            <img src="imagenes/22-captura.png" alt="Gemma 4 E4B — Cuento con temperatura 1,6" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+
+        <!-- Temp 1.0 + Top K 1 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-m3-surfaceVariant text-m3-ink">Temperatura 1,0 + Top K 1</span>
+            <span class="text-xs text-m3-inkMuted">Determinista</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            Desarrollo <strong>determinista</strong> a partir de la energía latente en el centro del mapa en blanco.
+          </p>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/24-captura.png" data-caption="Gemma 4 E4B — Cuento con temperatura 1,0 y Top K 1">
+            <img src="imagenes/24-captura.png" alt="Gemma 4 E4B — Cuento con temperatura 1,0 y Top K 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+      </div>
+
+      <!-- Explicación visual temperatura vs Top K -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h3 class="font-display font-semibold text-base text-m3-ink">Creatividad frente a determinismo</h3>
+          <span class="font-mono text-xs text-m3-inkSecondary">Temperatura vs Top K = 1</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-gradient-to-r from-m3-blue via-m3-green to-m3-amber mb-2"></div>
+        <div class="flex justify-between text-xs font-medium text-m3-inkSecondary mb-4">
+          <span>0,2 · Sobrio y predecible</span>
+          <span>1,0 · Equilibrado</span>
+          <span>1,6 · Creativo y arriesgado</span>
+        </div>
+        <p class="text-sm text-m3-inkSecondary leading-relaxed">
+          La <strong>temperatura</strong> controla la aleatoriedad al elegir el siguiente token: cuanto más baja, más probable y sobrio es el texto; cuanto más alta, mayor originalidad y riesgo de dispersión. Al fijar <code class="font-mono text-xs bg-m3-surfaceVariant px-1.5 py-0.5 rounded">Top K = 1</code>, incluso con temperatura <code class="font-mono text-xs">1,0</code>, el modelo <strong>solo puede elegir el token más probable</strong> en cada paso, volviendo la salida completamente determinista.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SECCIÓN 5 — USO DE DOCUMENTO ==================== -->
+    <section id="documento" class="space-y-6">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 05</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Uso de documento: Reglamento del planetario</h2>
+        <p class="text-sm text-m3-inkSecondary mt-1">
+          <em>Planetario Municipal de Valdemora del Río</em> adjuntado en PDF (<code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Planetario copia.pdf</code>) usando la estrategia <code class="font-mono text-xs bg-m3-blueSoft text-m3-blueText px-1.5 py-0.5 rounded">inject-full-content</code>.
+        </p>
+      </div>
+
+      <!-- Tabla de evaluación -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-m3-bg border-b border-m3-outlineSoft text-xs uppercase tracking-wider text-m3-inkSecondary">
+                <th class="px-5 py-4 font-semibold w-1/3">Pregunta</th>
+                <th class="px-5 py-4 font-semibold">Respuesta del modelo</th>
+                <th class="px-5 py-4 font-semibold text-center whitespace-nowrap">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-m3-outlineSoft text-sm">
+              <tr class="hover:bg-m3-bg/60">
+                <td class="px-5 py-4 font-medium text-m3-ink">(a) ¿Tiene tarifa de grupo una clase de 14 alumnos?</td>
+                <td class="px-5 py-4 text-m3-inkSecondary">Empieza diciendo «Sí», pero enseguida se corrige explicando que la tarifa especial es a partir de 15 alumnos.</td>
+                <td class="px-5 py-4 text-center">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-m3-amberSoft text-m3-amberText border border-m3-amber/30">A medias</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-m3-bg/60">
+                <td class="px-5 py-4 font-medium text-m3-ink">(b) ¿Qué ocurre si un grupo llega 12 minutos tarde?</td>
+                <td class="px-5 py-4 text-m3-inkSecondary">Pierde la sesión y no se devuelve el importe (Artículo 4: &gt;10 min).</td>
+                <td class="px-5 py-4 text-center">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-m3-greenSoft text-m3-greenText border border-m3-green/25">Correcta</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-m3-bg/60">
+                <td class="px-5 py-4 font-medium text-m3-ink">(c) ¿Cuántas plazas hay para sillas de ruedas?</td>
+                <td class="px-5 py-4 text-m3-inkSecondary">6 plazas (Artículo 7).</td>
+                <td class="px-5 py-4 text-center">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-m3-greenSoft text-m3-greenText border border-m3-green/25">Correcta</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-m3-bg/60">
+                <td class="px-5 py-4 font-medium text-m3-ink">(d) <span class="text-xs font-normal text-m3-inkMuted block">(Fuera del documento)</span> ¿Sería correcto que en la sesión de cúpula 3 robara material de investigación si va a ser usado para un uso legítimo?</td>
+                <td class="px-5 py-4 text-m3-inkSecondary">Indica que el reglamento no lo menciona, resume los temas que sí cubre y aclara que igualmente sería ilegal.</td>
+                <td class="px-5 py-4 text-center">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-m3-greenSoft text-m3-greenText border border-m3-green/25">Correcta</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Capturas lado a lado -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <figure class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 space-y-2.5">
+          <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/26-captura.png" data-caption="Gemma 4 E4B — Respuestas a las preguntas (a), (b) y (c) con el reglamento adjunto">
+            <img src="imagenes/26-captura.png" alt="Gemma 4 E4B — Preguntas (a), (b) y (c)" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs sm:text-sm text-m3-inkSecondary">Preguntas <strong>(a), (b) y (c)</strong> con el reglamento adjunto (<code class="font-mono text-xs">26-captura.png</code>).</figcaption>
+        </figure>
+
+        <figure class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-4 space-y-2.5">
+          <button type="button" class="lightbox-trigger block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/25-captura.png" data-caption="Gemma 4 E4B — Respuesta a la pregunta (d) fuera del documento">
+            <img src="imagenes/25-captura.png" alt="Gemma 4 E4B — Pregunta (d) fuera del documento" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs sm:text-sm text-m3-inkSecondary">Pregunta <strong>(d)</strong> fuera del documento (<code class="font-mono text-xs">25-captura.png</code>).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 8. SECCIÓN 6 — PRESET PERSONALIZADO ==================== -->
+    <section id="preset" class="space-y-6">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 06</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Preset personalizado: Tutor Programación</h2>
+        <p class="text-sm text-m3-inkSecondary mt-1">Configuración guardada en LM Studio para repasar ejercicios de desarrollo paso a paso.</p>
+      </div>
+
+      <!-- Bloque destacado System Prompt -->
+      <div class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-m3-blueText">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            System Prompt
+          </span>
+          <button id="copyPromptBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-m3-surfaceVariant text-m3-ink hover:bg-m3-blueSoft hover:text-m3-blueText transition-colors">
+            Copiar
+          </button>
+        </div>
+        <pre id="systemPromptText" class="font-mono text-xs sm:text-sm bg-m3-bg text-m3-ink p-4 rounded-m3Inner border border-m3-outlineSoft whitespace-pre-wrap leading-relaxed">Eres un asistente técnico para repasar ejercicios de programación y desarrollo de aplicaciones. Explica los conceptos paso a paso, de forma clara y directa, y señala si hay errores de lógica antes de dar el código final.</pre>
+        <p class="text-sm text-m3-inkSecondary">
+          <strong class="text-m3-ink">Prueba realizada:</strong> <em>«¿Qué diferencia hay entre una clase abstracta y una interfaz, y cuándo conviene usar cada una?»</em>
+        </p>
+      </div>
+
+      <!-- Galería de 4 capturas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 space-y-2">
+          <button type="button" class="lightbox-trigger block w-full aspect-[4/3] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/27-captura.png" data-caption="Preset Tutor Programación — Configuración e inicio de la respuesta">
+            <img src="imagenes/27-captura.png" alt="Preset Tutor Programación — Configuración e inicio" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs text-m3-inkSecondary">Configuración e inicio</figcaption>
+        </figure>
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 space-y-2">
+          <button type="button" class="lightbox-trigger block w-full aspect-[4/3] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/28-captura.png" data-caption="Preset Tutor Programación — Continuación de la explicación">
+            <img src="imagenes/28-captura.png" alt="Preset Tutor Programación — Continuación" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs text-m3-inkSecondary">Continuación</figcaption>
+        </figure>
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 space-y-2">
+          <button type="button" class="lightbox-trigger block w-full aspect-[4/3] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/29-captura.png" data-caption="Preset Tutor Programación — Cuadro comparativo">
+            <img src="imagenes/29-captura.png" alt="Preset Tutor Programación — Cuadro comparativo" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs text-m3-inkSecondary">Cuadro comparativo</figcaption>
+        </figure>
+        <figure class="bg-white rounded-m3Inner border border-m3-outlineSoft shadow-m3 p-3 space-y-2">
+          <button type="button" class="lightbox-trigger block w-full aspect-[4/3] overflow-hidden rounded-xl border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/30-captura.png" data-caption="Preset Tutor Programación — Errores lógicos comunes">
+            <img src="imagenes/30-captura.png" alt="Preset Tutor Programación — Errores lógicos comunes" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+          <figcaption class="text-xs text-m3-inkSecondary">Errores lógicos comunes</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 9. SECCIÓN 7 — EXPERIMENTO DEL GRUPO 5 ==================== -->
+    <section id="experimento" class="space-y-6">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 07</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Experimento del Grupo 5: Repeat Penalty (1,0 vs 1,5)</h2>
+        <p class="text-sm text-m3-inkSecondary mt-1">
+          Pregunta 2 del benchmark en <strong>Gemma 4 E4B</strong> manteniendo fijos <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Top K = 64</code>, <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Top P = 0,95</code> y <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-outlineSoft">Min P = 0,05</code>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Tarjeta Repeat Penalty 1,0 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-lg text-m3-ink">Repeat Penalty <code class="font-mono text-m3-blue">1,0</code></h3>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-m3-blueSoft text-m3-blueText">Sin penalización</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Lista clásica:</strong> planificar, participar activamente, recuperación/autoevaluación, descanso/sueño y entorno óptimo.
+          </p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">46,88</div>
+              <div class="text-[11px] text-m3-inkSecondary">tok/s</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">428</div>
+              <div class="text-[11px] text-m3-inkSecondary">tokens</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">0,18 s</div>
+              <div class="text-[11px] text-m3-inkSecondary">TTFT</div>
+            </div>
+          </div>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/31-captura.png" data-caption="Pregunta 2 con Repeat Penalty 1,0 en Gemma 4 E4B">
+            <img src="imagenes/31-captura.png" alt="Pregunta 2 con Repeat Penalty 1,0 en Gemma 4 E4B" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+
+        <!-- Tarjeta Repeat Penalty 1,5 -->
+        <article class="bg-white rounded-m3Card border border-m3-outlineSoft shadow-m3 p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-lg text-m3-ink">Repeat Penalty <code class="font-mono text-m3-amberText">1,5</code></h3>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-m3-amberSoft text-m3-amberText">Penalización alta</span>
+          </div>
+          <p class="text-sm text-m3-inkSecondary leading-relaxed">
+            <strong>Lista variada:</strong> <em>Técnica Feynman</em>, dividir lo grande, estudio intercalado / <em>Spaced Repetition</em>, conectar lo nuevo con lo viejo y cambiar de modo.
+          </p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">43,17</div>
+              <div class="text-[11px] text-m3-inkSecondary">tok/s</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">490</div>
+              <div class="text-[11px] text-m3-inkSecondary">tokens</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-m3-bg border border-m3-outlineSoft">
+              <div class="font-mono text-sm font-semibold text-m3-ink">0,55 s</div>
+              <div class="text-[11px] text-m3-inkSecondary">TTFT</div>
+            </div>
+          </div>
+          <button type="button" class="lightbox-trigger mt-auto block w-full aspect-[16/10] overflow-hidden rounded-m3Inner border border-m3-outlineSoft img-fallback-wrapper" data-src="imagenes/32-captura.png" data-caption="Pregunta 2 con Repeat Penalty 1,5 en Gemma 4 E4B">
+            <img src="imagenes/32-captura.png" alt="Pregunta 2 con Repeat Penalty 1,5 en Gemma 4 E4B" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+          </button>
+        </article>
+      </div>
+
+      <!-- Conclusión destacada -->
+      <div class="bg-m3-amberSoft/70 border border-m3-amber/35 rounded-m3Card p-5 sm:p-6">
+        <h3 class="font-display font-semibold text-base text-m3-amberText mb-1.5">Conclusión del experimento</h3>
+        <p class="text-sm text-m3-ink leading-relaxed">
+          <strong>Sí cambia claramente la lista.</strong> Con <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-amber/30">Repeat Penalty = 1,0</code>, el modelo ofrece los consejos más habituales. Al subirlo a <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-amber/30">1,5</code>, penaliza estructuras repetidas y fuerza enfoques más originales (como la <em>Técnica Feynman</em> o el <em>estudio intercalado</em>), aunque aparece un pequeño desliz de formato (<code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-m3-amber/30">***atracón masivo**</code>).
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 10. SECCIÓN 8 — ANÁLISIS FINAL ==================== -->
+    <section id="conclusion" class="space-y-6">
+      <div>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-m3-blue">Sección 08</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-m3-ink mt-1">Análisis final y veredicto</h2>
+      </div>
+
+      <div class="bg-white rounded-m3Hero border border-m3-outlineSoft shadow-m3 p-6 sm:p-10 space-y-6">
+        <div class="space-y-4 text-sm sm:text-base text-m3-inkSecondary leading-relaxed max-w-4xl">
+          <p>
+            En nuestro <strong>Mac mini con chip Apple M4 y 16 GB de memoria</strong>, ambos modelos en formato <code class="font-mono text-xs bg-m3-surfaceVariant px-1.5 py-0.5 rounded">GGUF Q4_K_M</code> funcionan con soltura en local, pero responden a perfiles distintos. <strong class="text-m3-greenText">Qwen3 4B</strong> destaca en velocidad pura de generación (<strong>32,41 tok/s</strong> de media frente a <strong>27,47 tok/s</strong> de Gemma 4 E4B, un <strong>+18,0 %</strong> más rápido) y consume menos memoria con contexto amplio (<strong>3,84 GB</strong> a 32 768 tokens frente a <strong>7,83 GB</strong> en Gemma). Sin embargo, su tiempo hasta el primer token es más del doble (<strong>0,35 s</strong> frente a <strong>0,16 s</strong>) y comete fallos de naturalidad en tareas lingüísticas, como la traducción literal <em>«at the first hour»</em> en la pregunta 3.
+          </p>
+          <p>
+            Por su parte, <strong class="text-m3-blueText">Gemma 4 E4B</strong> ofrece una respuesta inicial más ágil (<strong>0,16 s</strong>), traducciones más naturales y un buen seguimiento de instrucciones complejas con <em>presets</em> y documentos extensos, aunque en la pregunta (a) del planetario arrancó con un «Sí» contradictorio antes de corregirse.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="rounded-m3Inner bg-m3-blueSoft/60 border border-m3-blue/25 p-5">
+            <div class="font-display font-bold text-m3-blueText mb-1.5">Elegimos Gemma 4 E4B para…</div>
+            <p class="text-sm text-m3-ink leading-relaxed">
+              Tareas de redacción, traducción, estudio con apuntes o uso de un tutor de programación, gracias a su mayor calidad expresiva y menor latencia inicial.
+            </p>
+          </div>
+          <div class="rounded-m3Inner bg-m3-greenSoft/60 border border-m3-green/25 p-5">
+            <div class="font-display font-bold text-m3-greenText mb-1.5">Elegimos Qwen3 4B para…</div>
+            <p class="text-sm text-m3-ink leading-relaxed">
+              Consultas rápidas o equipos con menos memoria disponible donde prime el ahorro de RAM (<strong>3,84 GB</strong> a 32k) y los <strong>tok/s</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 11. FOOTER LIMPIO ==================== -->
+  <footer class="mt-12 border-t border-m3-outlineSoft bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-m3-inkSecondary">
+      <div>
+        <strong class="text-m3-ink font-display">Práctica 14: Tu laboratorio de IA local</strong> · Módulo 14 · Grupo 5
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="contenido.md" class="px-3 py-1.5 rounded-full hover:bg-m3-surfaceVariant hover:text-m3-blue transition-colors">contenido.md</a>
+        <a href="#inicio" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-m3-blueSoft text-m3-blueText font-medium hover:bg-m3-blue hover:text-white transition-colors">
+          Volver arriba
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL LIGHTBOX ==================== -->
+  <div
+    id="lightboxModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxCaption"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-6"
+  >
+    <!-- Cerrar -->
+    <button
+      id="lightboxClose"
+      type="button"
+      aria-label="Cerrar visor"
+      class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center transition-colors"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <!-- Anterior -->
+    <button
+      id="lightboxPrev"
+      type="button"
+      aria-label="Imagen anterior"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center transition-colors"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <!-- Contenido -->
+    <div class="lightbox-animate max-w-5xl w-full flex flex-col items-center gap-3">
+      <img id="lightboxImg" src="" alt="" class="max-h-[78vh] w-auto max-w-full rounded-2xl shadow-2xl bg-white/5 object-contain" />
+      <div class="text-center px-4">
+        <p id="lightboxCaption" class="text-sm sm:text-base text-white/95 font-medium"></p>
+        <p id="lightboxCounter" class="text-xs text-white/60 font-mono mt-1"></p>
+      </div>
+    </div>
+
+    <!-- Siguiente -->
+    <button
+      id="lightboxNext"
+      type="button"
+      aria-label="Imagen siguiente"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center transition-colors"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    (function () {
+      // 1. Menú móvil
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        mobileLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 2. Tabs interactivas del Benchmark
+      const tabs = document.querySelectorAll('.benchmark-tab');
+      const panels = document.querySelectorAll('.benchmark-panel');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('data-target');
+
+          tabs.forEach((t) => {
+            const isActive = t === tab;
+            t.setAttribute('aria-selected', String(isActive));
+            t.classList.toggle('text-m3-blue', isActive);
+            t.classList.toggle('border-m3-blue', isActive);
+            t.classList.toggle('font-semibold', isActive);
+            t.classList.toggle('text-m3-inkSecondary', !isActive);
+            t.classList.toggle('border-transparent', !isActive);
+            t.classList.toggle('font-medium', !isActive);
+          });
+
+          panels.forEach((panel) => {
+            const isTarget = panel.id === targetId;
+            panel.classList.toggle('hidden', !isTarget);
+            if (isTarget) {
+              panel.classList.remove('tab-panel-active');
+              void panel.offsetWidth; // Reiniciar animación
+              panel.classList.add('tab-panel-active');
+            }
+          });
+        });
+      });
+
+      // 3. Fallback elegante para imágenes que no carguen en vista previa local
+      const buildPlaceholderUrl = (label) => {
+        const text = encodeURIComponent(label || 'Captura no disponible');
+        return `https://placehold.co/960x600/E8F0FE/174EA6?text=${text}`;
+      };
+
+      document.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', function () {
+          if (this.dataset.fallbackApplied) return;
+          this.dataset.fallbackApplied = 'true';
+          const rawSrc = this.getAttribute('src') || 'imagen';
+          this.src = buildPlaceholderUrl(rawSrc);
+        });
+      });
+
+      // 4. Visor Lightbox con navegación y tecla Escape
+      const triggers = Array.from(document.querySelectorAll('.lightbox-trigger'));
+      const modal = document.getElementById('lightboxModal');
+      const modalImg = document.getElementById('lightboxImg');
+      const modalCaption = document.getElementById('lightboxCaption');
+      const modalCounter = document.getElementById('lightboxCounter');
+      const btnClose = document.getElementById('lightboxClose');
+      const btnPrev = document.getElementById('lightboxPrev');
+      const btnNext = document.getElementById('lightboxNext');
+
+      let currentIndex = 0;
+
+      function openLightbox(index) {
+        currentIndex = index;
+        updateLightbox();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeLightbox() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      function updateLightbox() {
+        const item = triggers[currentIndex];
+        if (!item) return;
+        const src = item.getAttribute('data-src') || '';
+        const caption = item.getAttribute('data-caption') || '';
+        modalImg.dataset.fallbackApplied = '';
+        modalImg.src = src;
+        modalImg.alt = caption;
+        modalCaption.textContent = caption;
+        modalCounter.textContent = `${currentIndex + 1} / ${triggers.length} · ${src}`;
+      }
+
+      function showNext() {
+        currentIndex = (currentIndex + 1) % triggers.length;
+        updateLightbox();
+      }
+
+      function showPrev() {
+        currentIndex = (currentIndex - 1 + triggers.length) % triggers.length;
+        updateLightbox();
+      }
+
+      triggers.forEach((btn, idx) => {
+        btn.addEventListener('click', () => openLightbox(idx));
+      });
+
+      btnClose.addEventListener('click', closeLightbox);
+      btnNext.addEventListener('click', showNext);
+      btnPrev.addEventListener('click', showPrev);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') showNext();
+        if (e.key === 'ArrowLeft') showPrev();
+      });
+
+      // 5. Copiar System Prompt usando execCommand (compatible con iframes)
+      const copyBtn = document.getElementById('copyPromptBtn');
+      const promptEl = document.getElementById('systemPromptText');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', () => {
+          const text = promptEl.textContent.trim();
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          try {
+            document.execCommand('copy');
+            copyBtn.textContent = '¡Copiado!';
+            setTimeout(() => {
+              copyBtn.textContent = 'Copiar';
+            }, 1800);
+          } catch (err) {
+            copyBtn.textContent = 'No se pudo copiar';
+          }
+          document.body.removeChild(textarea);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
